@@ -1,0 +1,14 @@
+.helloText {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 30px;
+    -fx-font-family: "Orbitron";
+}
+
+.MIT {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 20px;
+    -fx-font-family: "JetBrainsMono Nerd Font Bold";
+}
+
+.logoStyle {
+}

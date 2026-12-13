@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.effect.DropShadow?>
+<?import javafx.scene.shape.Rectangle?>
+
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.ozh.sendfile.Controller.MainController"
+            prefHeight="400.0" prefWidth="1000.0"
+            stylesheets="@styles/main-view-styles.css"
+>
+
+    <VBox fx:id="titleBar"
+          AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0"
+          AnchorPane.topAnchor="0" AnchorPane.bottomAnchor="-1" >
+    </VBox>
+
+    <VBox styleClass="leftButtonList" fx:id="sidebar" prefWidth="300.0" spacing="5.0"
+          style="-fx-background-color: #1a0b2e; -fx-padding: 20;">
+        <AnchorPane.leftAnchor>0.0</AnchorPane.leftAnchor>
+        <AnchorPane.topAnchor>40.0</AnchorPane.topAnchor>
+        <AnchorPane.bottomAnchor>0.0</AnchorPane.bottomAnchor>
+        <VBox spacing="10.0">
+            <Button fx:id="serverButton" styleClass="buttonText" text=" 传输服务器" maxWidth="Infinity"/>
+            <Button fx:id="sendFileButton" styleClass="buttonText" text="󰅧 发送文件" maxWidth="Infinity"/>
+            <Button fx:id="acceptButton" styleClass="buttonText" text=" 接收文件" maxWidth="Infinity"/>
+            <Button fx:id="settingButton" styleClass="buttonText" text="󰒍 设置文件传输" maxWidth="Infinity"/>
+            <Button fx:id="aboutAppButton" styleClass="buttonText" text="󰋼 关于软件" maxWidth="Infinity"/>
+            <Label fx:id="sbSpekText"  styleClass="sbText" text="等我获取点骚话......  " wrapText="true" maxWidth="240.0" />
+        </VBox>
+    </VBox>
+
+    <AnchorPane styleClass="mainContentStyle" fx:id="mainContent">
+        <AnchorPane.leftAnchor>290.0</AnchorPane.leftAnchor>
+        <AnchorPane.rightAnchor>0.0</AnchorPane.rightAnchor>
+        <AnchorPane.topAnchor>40.0</AnchorPane.topAnchor>
+        <AnchorPane.bottomAnchor>0.0</AnchorPane.bottomAnchor>
+
+        <VBox styleClass="defaultData"
+              prefHeight="200.0"
+              AnchorPane.leftAnchor="100.0"
+              AnchorPane.rightAnchor="100.0"
+              AnchorPane.topAnchor="100.0"
+              AnchorPane.bottomAnchor="100.0"
+              alignment="CENTER">
+
+            <ImageView fitWidth="200.0" fitHeight="200.0" preserveRatio="false"
+                       AnchorPane.bottomAnchor="20.0"
+            >
+                <image>
+                    <Image url="@images/logo_ico/sendfile_logo.png"/>
+                </image>
+
+                <clip>
+                    <Rectangle width="200.0" height="200.0" arcWidth="20.0" arcHeight="20.0" />
+                </clip>
+
+            </ImageView>
+
+            <VBox
+                    alignment="CENTER"
+                    AnchorPane.topAnchor="40.0" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.leftAnchor="0.0">
+                <Label text="欢迎使用sendFile文件传输器" />
+                <Label text="版本: 0.0.1 Beta" />
+                <Label style="-fx-underline:true; -fx-text-fill: #FFFFFF" text="详情: https://github.com/ouzihang/sendfile" />
+            </VBox>
+
+            <effect>
+                <DropShadow color="#12051a" radius="20" spread="0.3" offsetX="0" offsetY="0"/>
+            </effect>
+        </VBox>
+    </AnchorPane>
+
+
+</AnchorPane>

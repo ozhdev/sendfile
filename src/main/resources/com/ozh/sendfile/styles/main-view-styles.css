@@ -1,0 +1,38 @@
+.leftButtonList {
+    -fx-font-family: "JetBrainsMono Nerd Font Bold";
+}
+
+.buttonText {
+    -fx-background-color: #000000;
+    -fx-text-fill: #00FFCC;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 20px;
+    -fx-font-size: 15px;
+    -fx-font-family: "JetBrains Mono ExtraBold";
+}
+
+.sbText {
+    -fx-text-fill: #00FFCC;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10px;
+    -fx-font-size: 12px;
+}
+
+.mainContentStyle {
+    -fx-background-color: #12051a;
+}
+
+.defaultData {
+    -fx-background-color: #1a0b2e;
+    -fx-background-radius: 10px;
+    -fx-padding: 10px;
+}
+.defaultData {
+    -fx-font-size: 15px;
+}
+.defaultData .label {
+    -fx-text-fill: white;
+    -fx-font-family: "JetBrains Mono ExtraBold";
+}

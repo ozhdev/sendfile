@@ -1,0 +1,10 @@
+.statusBox {
+    -fx-padding: 10px;
+}
+
+.statusBox .label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 10px;
+    -fx-font-family: "Fira Code";
+    -fx-font-weight: bold;
+}
