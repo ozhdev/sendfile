@@ -1,7 +1,7 @@
 # sendFile
 
 
-<img src="images/sendfile_logo.png" style="width: 200px; height: 200px">
+<img src="images/sendfile_logo.png" >
 
 ![Java](https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk)
 ![JavaFX](https://img.shields.io/badge/JavaFX-21-blue?style=for-the-badge&logo=java)
@@ -32,7 +32,7 @@
 
 <img src="images/CanQRCODE.gif" style="height: 400px">
 
-
+1
 ## WARNING
 
 ### Currently, there is no usable software in the development version. Once it's stable, deb, rpm, and exe packages will be added under the release tag, and language packs will also be made.
