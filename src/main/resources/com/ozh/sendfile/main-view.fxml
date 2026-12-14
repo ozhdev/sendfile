@@ -54,15 +54,17 @@
               AnchorPane.bottomAnchor="100.0"
               alignment="CENTER">
 
-            <ImageView fitWidth="200.0" fitHeight="200.0" preserveRatio="false"
-                       AnchorPane.bottomAnchor="20.0"
+            <ImageView
+                    fitWidth="200.0" fitHeight="200.0" preserveRatio="false"
+                    AnchorPane.topAnchor="20.0"
+                    AnchorPane.bottomAnchor="30.0"
             >
                 <image>
-                    <Image url="@images/logo_ico/sendfile_logo.png"/>
+                    <Image url="@images/ozhdev.png"/>
                 </image>
 
                 <clip>
-                    <Rectangle width="200.0" height="200.0" arcWidth="20.0" arcHeight="20.0" />
+                    <Rectangle width="200.0" height="200.0" arcWidth="50.0" arcHeight="50.0" />
                 </clip>
 
             </ImageView>
@@ -72,7 +74,7 @@
                     AnchorPane.topAnchor="40.0" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.leftAnchor="0.0">
                 <Label text="欢迎使用sendFile文件传输器" />
                 <Label text="版本: 0.0.1 Beta" />
-                <Label style="-fx-underline:true; -fx-text-fill: #FFFFFF" text="详情: https://github.com/ouzihang/sendfile" />
+                <Label style="-fx-underline:true; -fx-text-fill: #FFFFFF" text="详情: https://github.com/ozhdev/sendfile" />
             </VBox>
 
             <effect>
