@@ -20,7 +20,7 @@
 
 <img src="images/screen_1.png">
 
-## No SpringBoot or Netty, just Tomcat and the pure JDK built-in HttpServer, low dependency, light on resources, and runs smoother
+## Without the need for Spring Boot or Netty, this approach utilizes only the pure, built-in JDK `HttpServer`— offering minimal dependencies, low resource consumption, and smoother execution.
 
 <img src="images/screen_2.png">
 
@@ -28,7 +28,7 @@
 
 <img src="images/screen_3.png">
 
-## Simply scan a QR code from anywhere to transfer files to or from your computer—all designed for maximum efficiency.
+## Simply scan a QR code from anywhere to transfer files to or from your computer — all designed for maximum efficiency.
 
 <img src="images/CanQRCODE.gif" style="height: 400px">
 
