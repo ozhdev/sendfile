@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <title>SendFile Upload Files</title>
+    <style>
+    .mainInfoBox {
+        margin: auto; width: 260px; height: 250px;
+        display: flex; justify-content: center; align-items: center;
+        border-radius: 38px / 14px; box-shadow: 10px 5px 10px 5px #00000011;
+    }
+    .mainInfoBox img { width: 240px; height: 240px; border-radius: 10px; margin: auto; }
+    .projectInfoBox {
+        width: 300px; padding: 5px; margin: 5% auto; font-size: 12px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        box-shadow: 20px 10px 30px 20px #00000011; border-radius: 10px;
+    }
+    .uploadButton {
+        display: block; width: 140px; height: 40px; margin: 20px auto;
+        box-shadow: 20px 10px 20px 20px #00000011; border-radius: 10px / 5px;
+        padding: 10px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-weight: bold; text-align: center; line-height: 30px; box-sizing: border-box;
+    }
+    .mainInfoBox:active { box-shadow: 30px 30px 30px 20px #2d292911; transform: scaleY(30px); }
+    .statusBox {
+        line-height: 5px; align-content: center; height: 40px; background-color: white;
+        box-shadow: 20px 10px 20px 20px #20202011; padding: 10px; display: block;
+        z-index: 999; backdrop-filter: blur(12px); position: fixed; top: 30px; right: 10px;
+        border-radius: 10px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 13px;
+    }
+    .statusBox #percent { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-style: italic; }
+    .accpetbutton { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-style:normal; font-weight: bold;
+        border-radius: 10px / 5px; box-shadow: 20px 20px 20px 20px #00000011; box-sizing: border-box;
+    }
+    </style>
+</head>
+<body>
+    <div class="mainInfoBox">
+        <img src="https://avatars.githubusercontent.com/u/368733483?v=4">
+    </div>
+
+    <input id="inputUploadFile" type="file" hidden multiple>
+    <label class="uploadButton" for="inputUploadFile">Upload file</label>
+
+    <div class="projectInfoBox">
+        <h2>Send file</h2>
+        <h3>Github: <a href="https://github.com/ozh/sendfile">https://github.com/ozh/sendfile</a></h3>
+    </div>
+
+    <div class="projectInfoBox">
+        <h2>SendFile Github  update Log</h2>
+        <a href="https://github.com/ozhdev/sendfile/graphs/contributors">
+            <img src="https://contrib.rocks/image?repo=ozhdev/sendfile" />
+        </a>
+    </div>
+
+    <button class="acceptbutton">
+        <a href="/accept">Accept computer file</a>
+    </button>
+
+    <div class="statusBox">
+        <h3 id="statusText">正在上传 <span id="fileNumber">0</span> 个文件</h3>
+        <div><h4>上传中: <span id="percent">0%</span></h4></div>
+    </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded" , () => {
+        const fileInput = document.getElementById("inputUploadFile");
+        const fileNumber = document.getElementById("fileNumber");
+        const percentNumber = document.getElementById("percent");
+
+        fileInput.addEventListener("change" , () => {
+            const uploadFiles = fileInput.files;
+            if (!uploadFiles || uploadFiles.length === 0) return;
+            fileNumber.textContent = uploadFiles.length;
+
+            const fromData = new FormData();
+            for (const _file of uploadFiles) {
+                fromData.append(_file.name , _file);
+            }
+
+            const xhrRequest = new XMLHttpRequest();
+
+            xhrRequest.upload.addEventListener("progress" , (loadEvent) => {
+                if (loadEvent.lengthComputable) {
+                    percentNumber.textContent = Math.round(loadEvent.loaded / loadEvent.total * 100) + "%";
+                }
+            });
+
+            xhrRequest.addEventListener("load" , () => {
+                if (xhrRequest.status >= 200 && xhrRequest.status < 300) {
+                    let resp;
+                    try {
+                        resp = JSON.parse(xhrRequest.responseText);
+                    } catch (e) {
+                        percentNumber.textContent = "响应解析失败";
+                        console.error("responseText 不是合法 JSON:", xhrRequest.responseText);
+                        return;
+                    }
+
+                    if (resp.uploadSuccess) {
+                        percentNumber.textContent = "上传成功";
+                        if (resp.uploadFilesList) {
+                            resp.uploadFilesList.forEach(function (f) {
+                                console.log("  " + f.fileName + "  " + f.fileSize + " bytes");
+                            });
+                        }
+                    } else {
+                        percentNumber.textContent = "上传失败: " + (resp.error || "未知");
+                    }
+                } else {
+                    percentNumber.textContent = "失败, 状态 " + xhrRequest.status;
+                    console.error("错误响应:", xhrRequest.status, xhrRequest.responseText);
+                }
+            });
+
+            xhrRequest.addEventListener("error" , () => {
+                percentNumber.textContent = "网络错误";
+            });
+            xhrRequest.addEventListener("abort" , () => {
+                percentNumber.textContent = "上传被取消";
+            });
+
+            xhrRequest.open("POST" , "/sendfile/upload_file" , true);
+            xhrRequest.send(fromData);
+
+            fileInput.value = "";
+        })
+    });
+</script>
+</body>
+</html>

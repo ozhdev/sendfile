@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox style="-fx-background-color: #0d0620; -fx-padding: 10 20 0 15; -fx-min-height: 36px; -fx-pref-height: 40px;"
+      xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+        fx:controller="com.ozh.sendfile.Controller.TitleBarController"
+      fx:id="Bar"
+>
+    <Label text="SendFile" textFill="#00FFCC" style="-fx-font-weight: bold; -fx-font-size: 14px; -fx-font-family: Orbitron"/>
+    <Region HBox.hgrow="ALWAYS" />
+    <Button fx:id="minimizeButton" text="—" style="-fx-background-color: transparent; -fx-text-fill: white;"/>
+    <Button fx:id="fullScreenButton"  text="口" style="-fx-background-color: transparent; -fx-text-fill: #FF5555;"/>
+    <Button fx:id="closeButton"  text="✕" style="-fx-background-color: transparent; -fx-text-fill: #FF5555;"/>
+</HBox>

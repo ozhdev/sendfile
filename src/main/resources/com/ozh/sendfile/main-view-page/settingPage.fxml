@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.ozh.sendfile.Controller.SettingController"
+            prefHeight="400.0" prefWidth="600.0"
+    style="-fx-padding: 60px"
+>
+    <VBox
+            prefHeight="600.0"
+            prefWidth="300.0"
+            style="-fx-padding: 15px; -fx-background-color: #000000; -fx-background-radius: 10px;"
+    >
+        <HBox style="-fx-background-color: #1a0b2e; -fx-background-radius: 20px; -fx-padding: 20px"
+              prefWidth="100.0" prefHeight="50.0"  alignment="CENTER_LEFT">
+            <Label style="-fx-font-weight: bold; -fx-text-fill: #FFFFFF" text="下载目录"/>
+            <Region HBox.hgrow="ALWAYS" />
+            <TextField prefWidth="230.0" prefHeight="150.0" style="-fx-font-size: 14px; -fx-text-fill: #FFFFFF;
+             -fx-font-weight: bold; -fx-padding: 10px;
+             -fx-background-color: #000000; -fx-background-radius: 20px;" fx:id="settingDownloadPathTextField" promptText="目录文件夹"/>
+        </HBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+            <HBox spacing="10.0" alignment="CENTER_RIGHT">
+                <Button prefWidth="150.0" prefHeight="40.0" style="-fx-text-fill: #FFFFFF; -fx-font-weight: bold;
+        -fx-background-color: #1a0b2e; -fx-background-radius: 10px; -fx-padding: 5px"
+                        fx:id="defaultSettingButton" text="恢复默认传输设置"/>
+                <Button prefWidth="150.0" prefHeight="40.0" style="-fx-text-fill: #FFFFFF; -fx-font-weight: bold;
+        -fx-background-color: #1a0b2e; -fx-background-radius: 10px; -fx-padding: 5px"
+                        fx:id="applySettingButton" text="保存并应用更改"/>
+            </HBox>
+    </VBox>
+
+</VBox>
