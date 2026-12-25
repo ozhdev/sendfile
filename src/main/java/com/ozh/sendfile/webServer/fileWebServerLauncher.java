@@ -12,15 +12,19 @@ import javafx.application.Platform;
 
 import org.jetbrains.annotations.NotNull;
 import com.ozh.sendfile.webServer.server.fileWebServer;
+import com.ozh.sendfile.webServer.server.AOP.RouteHandlerProxy;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.ozh.sendfile.Unfinished;
 import com.ozh.sendfile.leaveAMessage;
 import com.ozh.sendfile.leaveAMessageCool;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,6 +35,8 @@ import java.util.List;
 import com.ozh.sendfile.Controller.AcceptController;
 import java.util.stream.Stream;
 import com.ozh.sendfile.webServer.parser.MultipartParser;
+import com.ozh.sendfile.webServer.routeUtil.RouteMethod;
+import com.ozh.sendfile.webServer.routeUtil.RouteMethod.InnerMethod;
 
 @leaveAMessage
 public class fileWebServerLauncher {
@@ -129,88 +135,82 @@ private void addAcceptFileToAcceptPage(@NotNull List<FileMate> acceptFileMates) 
 
 @leaveAMessage
     private void setRouteHandler() {
-        _fileWebServer.addWebServerRoute("/", new HttpHandler() {
-            @Override
-            public void handle(HttpExchange exchange) throws IOException {
-            	if (!fileWebServer.serverRequestMethod.METHOD_GET
-            			.equalsIgnoreCase(exchange.getRequestMethod())) {
-            		JsonResponder.sendResponse(exchange, 405, 
-            				PageResponse.ResponseError("只支持GET请求")
-            		);
-            		return;
-            	}
-                retHtmlResponse(readHtml("uploadPage") , exchange);
-            }
-        });
-
-        _fileWebServer.addWebServerRoute("/sendfile/upload_file", new HttpHandler() {
-            @Override
-            public void handle(HttpExchange exchange) throws IOException {
-                try {
-                    if (!fileWebServer.serverRequestMethod.METHOD_POST
-                    		.equalsIgnoreCase(exchange.getRequestMethod())) {
-                        JsonResponder.sendResponse( exchange , 405 ,
-                                UploadResponse.failureUploadResponse("只支持POST请求")
-                        );
-                        return;
-                    }
-                    String context = exchange.getRequestHeaders().getFirst("Content-Type");
-                    String boundary = MultipartParser.boundaryFromContentType(context);
-                    var files = new MultipartParser(
-                            exchange.getRequestBody(),
-                            boundary,
-                            Path.of(userApplicationConfigure.getUserConfigure()
-                            		.getUserConfigureSavesPath()),
-                            100000L * 1024 * 1024
-                    ).parse();
-
-                    List<UploadResponse.FileMate> mate = new ArrayList<>();
-                    for (MultipartParser.UploadedFile f : files) {
-                        mate.add(new UploadResponse.FileMate(
-                                f.field,
-                                f.filename,
-                                f.size
-                        ));
-                    }
-
-                    Platform.runLater( () -> {
-                        try {
-                            addAcceptFileToAcceptPage(mate);
-                        } catch (Exception e) {
-                            systemLogger.error("Add acceptfile list failure| {}" , e.getMessage());
-                            e.printStackTrace();
-                        }
-                    });
-                    systemLogger.info("Accept files success| {}" , mate.toString());
-                    JsonResponder.sendResponse(exchange , 200 ,
-                        UploadResponse.successUploadResponse(mate)
-                    );
-
-                } catch (Exception e) {
-                    JsonResponder.sendResponse(exchange , 500,
-                            UploadResponse.failureUploadResponse(e.getMessage())
-                    );
+        _fileWebServer.addWebServerRoute("/", RouteHandlerProxy.wrap(
+            new HttpHandler() {
+                @Override 
+                @RouteMethod(InnerMethod.GET)
+                public void handle(HttpExchange exchange) throws IOException {
+                    retHtmlResponse(readHtml("uploadPage") , exchange);
                 }
             }
-        });
+        ));
+
+        _fileWebServer.addWebServerRoute("/sendfile/upload_file", RouteHandlerProxy.wrap(
+            new HttpHandler() {
+                @Override 
+                @RouteMethod(InnerMethod.POST)
+                public void handle(HttpExchange exchange) throws IOException {
+                    try {
+                        String context = exchange.getRequestHeaders().getFirst("Content-Type");
+                        String boundary = MultipartParser.boundaryFromContentType(context);
+                        var files = new MultipartParser(
+                                exchange.getRequestBody(),
+                                boundary,
+                                Path.of(userApplicationConfigure.getUserConfigure()
+                                        .getUserConfigureSavesPath()),
+                                100000L * 1024 * 1024
+                        ).parse();
+
+                        List<UploadResponse.FileMate> mate = new ArrayList<>();
+                        for (MultipartParser.UploadedFile f : files) {
+                            mate.add(new UploadResponse.FileMate(
+                                    f.field,
+                                    f.filename,
+                                    f.size
+                            ));
+                        }
+                        Platform.runLater( () -> {
+                            try {
+                                addAcceptFileToAcceptPage(mate);
+                            } catch (Exception e) {
+                                systemLogger.error("Add acceptfile list failure| {}" , e.getMessage());
+                                e.printStackTrace();
+                            }
+                        });
+                        systemLogger.info("Accept files success| {}" , mate.toString());
+                        JsonResponder.sendResponse(exchange , 200 ,
+                            UploadResponse.successUploadResponse(mate)
+                        );
+
+                    } catch (Exception e) {
+                        JsonResponder.sendResponse(exchange , 500,
+                                UploadResponse.failureUploadResponse(e.getMessage())
+                        );
+                    }
+                }
+            })
+        );
         
-        _fileWebServer.addWebServerRoute("/accept", new HttpHandler() {
-			
-			@Override
-			public void handle(HttpExchange exchange) throws IOException {
-				if (!fileWebServer.serverRequestMethod.METHOD_GET
-						.equalsIgnoreCase(exchange.getRequestMethod())) {
-						JsonResponder.sendResponse(exchange,
-								405, PageResponse.ResponseError("只支持GET请求")
-						);
-					return;
-				}
-				
-				retHtmlResponse(readHtml("acceptPage"), exchange);
-			}
-		});
-        
-        
+        _fileWebServer.addWebServerRoute("/accept",
+        RouteHandlerProxy.wrap(
+            new HttpHandler() {
+                @Override 
+                @RouteMethod(InnerMethod.GET)
+                public void handle(HttpExchange exchange) throws IOException {
+                    retHtmlResponse(readHtml("acceptPage"), exchange);
+                }
+            })
+        );
+            
+        _fileWebServer.addWebServerRoute("/about", RouteHandlerProxy.wrap(
+            new HttpHandler() {
+                @Override
+                @RouteMethod(InnerMethod.GET)
+                public void handle(HttpExchange exchange) throws IOException {
+                    
+                };   
+            }
+        ));
     }
 
     public void launcherWebServer() throws Exception {

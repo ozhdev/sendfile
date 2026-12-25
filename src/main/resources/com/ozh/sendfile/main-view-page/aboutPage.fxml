@@ -6,9 +6,37 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+<VBox xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.ozh.sendfile.Controller.AboutController"
-            prefHeight="400.0" prefWidth="600.0">
+            prefHeight="400.0" prefWidth="600.0" spacing="9.0" 
+            style="-fx-padding: 80px"
+            >
+    <VBox alignment = "CENTER"
+        style="-fx-background-color: #1a0b2e; -fx-padding: 30px; -fx-background-radius: 10px;" prefHeight="500.0" prefWidth="500.0" spacing="10.0">
+        <ImageView
+            fitWidth="100.0"
+            fitHeight="100.0"
+        >
+            <image>
+                <Image url="/com/ozh/sendfile/images/logo_ico/svg_ico/appinfo.png" />
+            </image>
+        </ImageView>
 
-</AnchorPane>
+        <Label style="-fx-text-fill: #FFFFFF; -fx-font-size: 25px;" text="关于此软件信息"/>
+        <HBox alignment="CENTER" spacing="10.0">
+            <Label style="-fx-text-fill: #FFFFFF; -fx-font-size:15px;" text="软件版本: "/>
+            <Label style="-fx-text-fill: #FFFFFF; -fx-font-size:15px" fx:id="appVersion" text="Notfound"/>
+        </HBox>
+             <HBox alignment="CENTER" spacing="10.0">
+            <Label style="-fx-text-fill: #FFFFFF; -fx-font-size:15px" text="软件作者: "/>
+            <Label style="-fx-text-fill: #FFFFFF; -fx-font-size:15px" fx:id="appAuther" text="Notfound"/>
+        </HBox>
+             <HBox alignment="CENTER" spacing="10.0">
+            <Label style="-fx-text-fill: #FFFFFF; -fx-font-size:15px" text="软件名: "/>
+            <Label style="-fx-text-fill: #FFFFFF; -fx-fibt-size:15px" fx:id="appName" text="Notfound"/>
+        </HBox> 
+    </VBox>
+</VBox>

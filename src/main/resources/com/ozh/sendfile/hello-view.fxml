@@ -30,5 +30,4 @@
 
         <Label fx:id="welcomeText" styleClass="helloText" text="欢迎使用 sendFile !"/>
         <Label styleClass="MIT" text="OpenSource: MIT 󰿃"/>
-
 </VBox>

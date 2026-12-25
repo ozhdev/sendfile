@@ -7,6 +7,8 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+
+import com.ozh.sendfile.AOP.UnfinishedMethodProxy;
 import com.ozh.sendfile.Controller.QrCodeWindowController;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;

@@ -34,6 +34,19 @@
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-style:normal; font-weight: bold;
         border-radius: 10px / 5px; box-shadow: 20px 20px 20px 20px #00000011; box-sizing: border-box;
     }
+	.acceptbutton {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        box-shadow: 20px 20px 20px #00000011; border: none; padding: 15px;
+        color: black;  border-radius: 20px/10px; background-color: white;
+        height: 40px;  line-height: 5px; display: block; margin: auto;
+    }
+
+    .acceptbutton a {
+        text-decoration: none;
+        color: black;
+        font-weight: bold;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
     </style>
 </head>
 <body>
@@ -43,6 +56,10 @@
 
     <input id="inputUploadFile" type="file" hidden multiple>
     <label class="uploadButton" for="inputUploadFile">Upload file</label>
+
+    <button class="acceptbutton">
+        <a href="/accept">Accept computer file</a>
+    </button>
 
     <div class="projectInfoBox">
         <h2>Send file</h2>
@@ -55,10 +72,6 @@
             <img src="https://contrib.rocks/image?repo=ozhdev/sendfile" />
         </a>
     </div>
-
-    <button class="acceptbutton">
-        <a href="/accept">Accept computer file</a>
-    </button>
 
     <div class="statusBox">
         <h3 id="statusText">正在上传 <span id="fileNumber">0</span> 个文件</h3>
