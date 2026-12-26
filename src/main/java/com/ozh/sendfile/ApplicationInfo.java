@@ -2,7 +2,7 @@ package com.ozh.sendfile;
 
 public class ApplicationInfo {
     private final String currentApplicationVersion = "Beta 0.0.1";
-    private final String applicationName = "sendFile";
+    private final String applicationName = "sendfile";
     private final String applicationAuther = "♥️ 航航Max ! ";
 
     private final static ApplicationInfo afInstance = new ApplicationInfo();

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>About application</title>
+        <style>
+            @keyframes fedain {
+                0% {transform: translateY(-100%);}
+                60% {transform: translateY(10px);}
+                80% {transform: translateY(-4px);}
+                100% {transform: translateY(0);}
+            }
+            body{font-family:Arial, Helvetica, sans-serif;}
+            #errorWindow {
+                display: block;  opacity: 1; box-shadow: -10px 10px 10px 5px #00000011;
+                width: 80%; padding: 4px; position: fixed; border-radius: 10px/5px;
+                height: 60px; font-size: 15px; top: 20px;  
+                background-color: white; border: 1px solid whitesmoke;
+                position: 10px; z-index: 9999; opacity: 0;
+                animation: fedain 1s forwards; left: 10%; right: 5%;
+                line-height: 7px; text-align: center;
+            }
+            #errorWindow #errorMessage {
+                color: black;
+                font-weight: bold;
+            }
+            
+        </style>
+    </head>
+    <body>
+        <div style="text-align: center; margin-top:80px;">
+            <img style="width: 30%; border-radius: 10px/5px;" src="https://avatars.githubusercontent.com/u/368733483?v=4">
+            <h3>Software name: <span id="applicationName">Loading ......</span></h3>
+            <p>Software version: <span id="applicationVersion">Loading ......</span></p>
+            <p>Software author: <span id="applicationAuthor">Loading ......</span></p>
+            <p>GitHub: <a href="https://github.com/ozhdev/sendfile" target="_blank">https://github.com/ozh/SendFile</a></p>
+        </div>
+
+        <div id="errorWindow">
+            <h5>Get software information notify:</h5>
+                <span id="errorMessage">[MESSAGE]</span>
+        </div>
+    </body>
+
+    <script>
+        document.addEventListener('DOMContentLoaded' , function() {
+            const applicationName = document.getElementById('applicationName');
+            const applicationVersion = document.getElementById('applicationVersion');
+            const applicationAuthor = document.getElementById("applicationAuthor");
+
+            const errorWindow = document.getElementById("errorWindow");
+            const errorMessage = document.getElementById("errorMessage");
+
+            let httpXHR = new XMLHttpRequest();
+
+            function openErrorMessageWindows(messageText) {
+                errorWindow.style.opacity = 1;
+                errorMessage.textContent = messageText;
+                setTimeout(() => {
+                    errorWindow.style.opacity = 0;
+                    errorMessage.textContent = "";
+                }, 5000);
+                return;
+            }
+            
+            httpXHR.open('GET' , "/api/about" , true);
+            httpXHR.onreadystatechange = function() {
+                if (httpXHR.readyState == 4) {
+                    if (httpXHR.status == 200) {
+                        try {
+                            let resp = JSON.parse(httpXHR.responseText);
+                            openErrorMessageWindows("Get software information success!")
+                            applicationAuthor.textContent = resp.appData.appAuthorName;
+                            applicationName.textContent = resp.appData.appName;
+                            applicationVersion.textContent = resp.appData.appVersion;
+                        } catch (error) {
+                            openErrorMessageWindows(error);
+                            return;
+                        }
+                    } else {
+                        if (httpXHR.status == 404) {
+                            openErrorMessageWindows("API not exists.");
+                            return;
+                        } else if (httpXHR.status == 405) {
+                            openErrorMessageWindows("Method request error");
+                            return;
+                        }
+                    }
+                }
+            }
+
+            httpXHR.onerror = function () {
+                //Error
+                openErrorMessageWindows("Network error")
+                return;
+            }
+
+            httpXHR.send();
+        })
+    </script>
+</html> 

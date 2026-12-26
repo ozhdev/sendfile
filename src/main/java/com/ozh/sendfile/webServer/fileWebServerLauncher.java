@@ -1,14 +1,17 @@
 package com.ozh.sendfile.webServer;
 
+import com.ozh.sendfile.Model.ApiResponse;
 import com.ozh.sendfile.Model.PageResponse;
 import com.ozh.sendfile.Model.UploadResponse;
-
+import com.ozh.sendfile.Model.ApiResponse.AppinfoResponse;
+import com.ozh.sendfile.Model.ApiResponse.AppinfoResponse.infoData;
 import com.ozh.sendfile.Model.UploadResponse.FileMate;
 import com.ozh.sendfile.webServer.server.JsonResponder;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
 import javafx.application.Platform;
+import com.ozh.sendfile.ApplicationInfo;
 
 import org.jetbrains.annotations.NotNull;
 import com.ozh.sendfile.webServer.server.fileWebServer;
@@ -201,14 +204,32 @@ private void addAcceptFileToAcceptPage(@NotNull List<FileMate> acceptFileMates) 
                 }
             })
         );
-            
+        
+        _fileWebServer.addWebServerRoute("/api/about", RouteHandlerProxy.wrap(
+            new HttpHandler() {
+            @Override
+            @RouteMethod(InnerMethod.GET)
+             public void handle(HttpExchange exchange) throws IOException {
+                ApplicationInfo applicationInfo = ApplicationInfo.getApplicionInfo();
+                infoData appInfoData = new infoData(
+                    applicationInfo.getAppAuther(),
+                 applicationInfo.getAppName(), applicationInfo.getCurrentAppVersion()
+                );
+
+                JsonResponder.sendResponse(exchange, 200, 
+                    AppinfoResponse.successAppinfoResponse(appInfoData)
+                );
+             };   
+            }
+        ));
+
         _fileWebServer.addWebServerRoute("/about", RouteHandlerProxy.wrap(
             new HttpHandler() {
                 @Override
                 @RouteMethod(InnerMethod.GET)
                 public void handle(HttpExchange exchange) throws IOException {
-                    
-                };   
+                  retHtmlResponse(readHtml("aboutPage"), exchange); 
+                };
             }
         ));
     }
