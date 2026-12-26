@@ -21,13 +21,12 @@ public class AcceptController {
     @FXML private Label fileListNumber;
     @FXML private VBox fileListBox;
 
-    private static AcceptController acceptControllerInstance;
+    private static AcceptController acceptControllerInstance = new AcceptController();
 
     public static AcceptController getAcceptControllerInstance() {
         return acceptControllerInstance;
     }
 
-    
     @FXML public void initialize() {
         acceptControllerInstance = this;
     }
@@ -74,6 +73,11 @@ public class AcceptController {
         HBox newAcceptBOX = this.createNewHBOX();
         this.fileInfoToHBOX(acceptFileName, acceptFileSize, newAcceptBOX);
         this.fileListBox.getChildren().addAll(newAcceptBOX);
+    }
+
+    @leaveAMessageCool
+    public void clearAcceptFileHBOX() {
+        this.fileListBox.getChildren().clear();
     }
 
     @leaveAMessageCool

@@ -4,6 +4,7 @@ import com.ozh.sendfile.Model.ApiResponse;
 import com.ozh.sendfile.Model.PageResponse;
 import com.ozh.sendfile.Model.UploadResponse;
 import com.ozh.sendfile.Model.ApiResponse.AppinfoResponse;
+import com.ozh.sendfile.Model.ApiResponse.fetchSbSpeakResponse;
 import com.ozh.sendfile.Model.ApiResponse.AppinfoResponse.infoData;
 import com.ozh.sendfile.Model.UploadResponse.FileMate;
 import com.ozh.sendfile.webServer.server.JsonResponder;
@@ -23,6 +24,8 @@ import org.slf4j.LoggerFactory;
 import com.ozh.sendfile.Unfinished;
 import com.ozh.sendfile.leaveAMessage;
 import com.ozh.sendfile.leaveAMessageCool;
+import com.ozh.sendfile.Client.fetchSbSpeakClient;
+import com.ozh.sendfile.Client.sbSpekClientCallback;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -118,7 +121,7 @@ public class fileWebServerLauncher {
             throw new RuntimeException(e);
         }
     }
-
+private int cachedFileNumber = 0;
 @leaveAMessageCool
 private void addAcceptFileToAcceptPage(@NotNull List<FileMate> acceptFileMates) throws Exception {
     AcceptController _acceptControllerInstance = acceptControllerPageController.getAcceptControllerInstance();
@@ -132,8 +135,14 @@ private void addAcceptFileToAcceptPage(@NotNull List<FileMate> acceptFileMates) 
         _acceptControllerInstance.addAcceptFileHBOX(mate.getFileName(),
              mate.getFileSize()
         );
+
+        if (acceptFileNumber > 21) {
+            _acceptControllerInstance.clearAcceptFileHBOX();
+            continue;
+        }
     }
-    _acceptControllerInstance.setAcceptFileNumber(acceptFileNumber);
+    this.cachedFileNumber += acceptFileNumber;
+    _acceptControllerInstance.setAcceptFileNumber(this.cachedFileNumber);
 }
 
 @leaveAMessage
@@ -220,6 +229,32 @@ private void addAcceptFileToAcceptPage(@NotNull List<FileMate> acceptFileMates) 
                     AppinfoResponse.successAppinfoResponse(appInfoData)
                 );
              };   
+            }
+        ));
+
+        _fileWebServer.addWebServerRoute("/api/sbspeak_get", RouteHandlerProxy.wrap(
+            new HttpHandler() {
+                @Override
+                @RouteMethod(InnerMethod.GET)
+                public void handle(HttpExchange exchange) throws IOException {
+                    fetchSbSpeakClient _fetchSbSpeakClient = new fetchSbSpeakClient();
+                    _fetchSbSpeakClient.fetchSbSpekContent(new sbSpekClientCallback() {
+                        @Override
+                        public void onFailureFetch(String errorMsgText) throws IOException {
+                            JsonResponder.sendResponse(exchange,
+                                 502, fetchSbSpeakResponse.
+                                    faliureFetchSbSpeakResponse(errorMsgText)
+                                );
+                        };
+                        @Override
+                        public void onSuccessFetch(String sbSpekContentText) throws IOException {
+                            JsonResponder.sendResponse(exchange,
+                                 200, fetchSbSpeakResponse.
+                                    successFetchSbSpeakResponse(sbSpekContentText)
+                                );
+                        };
+                    });  
+                };                
             }
         ));
 

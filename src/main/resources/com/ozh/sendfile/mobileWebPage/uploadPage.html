@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
     <title>SendFile Upload Files</title>
     <style>
+    @keyframes fedain {
+        0% {transform: translateY(-100%);}
+        60% {transform: translateY(10px);}
+        80% {transform: translateY(-4px);}
+        100% {transform: translateY(0);}
+    }
     .mainInfoBox {
         margin: auto; width: 260px; height: 250px;
         display: flex; justify-content: center; align-items: center;
@@ -28,6 +34,7 @@
         box-shadow: 20px 10px 20px 20px #20202011; padding: 10px; display: block;
         z-index: 999; backdrop-filter: blur(12px); position: fixed; top: 30px; right: 10px;
         border-radius: 10px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 13px;
+        border: 2px solid whitesmoke; animation: fedain 1s forwards;
     }
     .statusBox #percent { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-style: italic; }
     .accpetbutton { 
@@ -48,6 +55,13 @@
     }
     button {
         border: 2px solid whitesmoke;
+    }
+    #sbSpeak {
+        background-color: white; box-shadow: 10px 10px 10px #00000011;
+        width: 20%; height: 10%; padding: 10px; position: fixed; display: block;
+        font-weight: bold; left: 5%; right: 5%; color: black;  top: 1px;
+        border-radius: 10px/5px; border: 2px solid whitesmoke;
+        animation: fedain 1s forwards;
     }
     </style>
 </head>
@@ -84,11 +98,62 @@
         <div><h4>上传中: <span id="percent">0%</span></h4></div>
     </div>
 
+    <div id="sbSpeak">
+        Loading
+    </div>
+
 <script>
     document.addEventListener("DOMContentLoaded" , () => {
         const fileInput = document.getElementById("inputUploadFile");
         const fileNumber = document.getElementById("fileNumber");
         const percentNumber = document.getElementById("percent");
+        const sbSpeak = document.getElementById("sbSpeak");
+
+        function fetchSbSpeak() {
+            sbSpeak.textContent = "Wait loading ...";
+
+            const cachedSbSpeak = sessionStorage.getItem("sbSpeakCache");
+            if (cachedSbSpeak) {
+                sbSpeak.textContent = cachedSbSpeak;
+                return;
+            }
+
+            const xhrRequest = new XMLHttpRequest();
+            
+            xhrRequest.open('GET',"/api/sbspeak_get",true);
+            xhrRequest.onreadystatechange = function () {
+                if (xhrRequest.readyState == 4) {
+                    if (xhrRequest.status == 200) {
+                        try {
+                            let resp = JSON.parse(xhrRequest.responseText); 
+                            sbSpeak.textContent = resp.contentData.contentText;
+                            sessionStorage.setItem("sbSpeakCache" , resp.contentData.contentText);
+
+                        } catch (error) {
+                            percentNumber.textContent = error;
+                            return;
+                        }
+                    } else {
+                        if (xhrRequest.status == 404) {
+                            percentNumber.textContent = "Notfound sbSpeak API!";
+                            return;
+                        } else if (xhrRequest == 405) {
+                            percentNumber.textContent = "Method requst error";
+                            return;
+                     }
+                    }
+                }
+            }
+
+            xhrRequest.onerror = function () {
+                percentNumber.textContent = "Network error";
+                return;
+            }
+
+            xhrRequest.send();
+        }
+
+        fetchSbSpeak();
 
         fileInput.addEventListener("change" , () => {
             const uploadFiles = fileInput.files;
@@ -118,7 +183,6 @@
                         console.error("responseText 不是合法 JSON:", xhrRequest.responseText);
                         return;
                     }
-
                     if (resp.uploadSuccess) {
                         percentNumber.textContent = "上传成功";
                         if (resp.uploadFilesList) {

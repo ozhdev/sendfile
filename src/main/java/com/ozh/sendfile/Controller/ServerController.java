@@ -123,7 +123,7 @@ public class ServerController {
             if (userInputPort.getText().isEmpty()) {
                 userServerInfoDTO.setUserServerPORT(8080);
             } else {
-                userServerInfoDTO.setUserServerPORT(Integer.parseInt(userInputPort.getText()));
+                userServerInfoDTO.setUserServerPORT(Integer.parseInt(userInputPort.getText().trim()));
             }
 
             serverLauncher = new fileWebServerLauncher(userServerInfoDTO.userServerHOST , userServerInfoDTO.userServerPORT);
@@ -154,7 +154,7 @@ public class ServerController {
             }
         };
 
-        currentStatus.setText("启动中");
+        currentStatus.setText("运行中");
 
     }
 

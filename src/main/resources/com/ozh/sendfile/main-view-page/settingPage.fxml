@@ -17,13 +17,13 @@
             prefWidth="300.0"
             style="-fx-padding: 15px; -fx-background-color: #000000; -fx-background-radius: 10px;"
     >
-        <HBox style="-fx-background-color: #1a0b2e; -fx-background-radius: 20px; -fx-padding: 20px"
-              prefWidth="100.0" prefHeight="50.0"  alignment="CENTER_LEFT">
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #FFFFFF" text="下载目录"/>
+        <HBox style="-fx-background-color: #1a0b2e; -fx-background-radius: 10px/5px; -fx-padding: 15px"
+              prefWidth="100.0" prefHeight="40.0"  alignment="CENTER_LEFT">
+            <Label style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #FFFFFF" text="下载目录"/>
             <Region HBox.hgrow="ALWAYS" />
             <TextField prefWidth="230.0" prefHeight="150.0" style="-fx-font-size: 14px; -fx-text-fill: #FFFFFF;
-             -fx-font-weight: bold; -fx-padding: 10px;
-             -fx-background-color: #000000; -fx-background-radius: 20px;" fx:id="settingDownloadPathTextField" promptText="目录文件夹"/>
+             -fx-font-weight: bold; -fx-padding: 15px;
+             -fx-background-color: #000000; -fx-background-radius: 10px/5px;" fx:id="settingDownloadPathTextField" promptText="目录文件夹"/>
         </HBox>
 
         <Region VBox.vgrow="ALWAYS"/>

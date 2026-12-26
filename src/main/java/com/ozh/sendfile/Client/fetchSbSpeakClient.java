@@ -38,7 +38,12 @@ public class fetchSbSpeakClient extends sbSpekData {
             @Override
             public void onFailure(@NotNull Call call, @NotNull IOException e) {
                 systemLogger.error("Request failed error: {}" , e.getMessage());
-                spekClientCallback.onFailureFetch(e.getMessage());
+                try {
+                    spekClientCallback.onFailureFetch(e.getMessage());
+                } catch (IOException err) {
+                    systemLogger.error(err.getMessage());
+                    e.printStackTrace();
+                }
             }
 
             @Override

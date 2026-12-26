@@ -71,12 +71,12 @@ public class MainController extends UILoader<MainController> {
         try {
             _fetchsbSpeakClient.fetchSbSpekContent(new sbSpekClientCallback() {
                 @Override
-                public void onSuccessFetch(String sbSpekContentText) {
+                public void onSuccessFetch(String sbSpekContentText) throws IOException {
                     Platform.runLater(() -> sbSpekText.setText(sbSpekContentText));
                 }
 
                 @Override
-                public void onFailureFetch(String errorMsgText) {
+                public void onFailureFetch(String errorMsgText) throws IOException {
                     Platform.runLater(() -> sbSpekText.setText(errorMsgText));
                 }
             });
@@ -86,11 +86,20 @@ public class MainController extends UILoader<MainController> {
         }
     }
 
+    private void initializeAllView() {
+        this.switchViewPage(ViewPath.acceptFilePath);
+        this.switchViewPage(ViewPath.sendFilePath);
+        this.switchViewPage(ViewPath.aboutPath);
+        this.switchViewPage(ViewPath.settingPath);
+        this.switchViewPage(ViewPath.serverPath);
+    }
+
     @FXML
     public void initialize() {
 
         loadTitleBar();
         initSbSpekText();
+        initializeAllView();
 
         this.serverButton.setOnAction(event -> {
            systemLogger.info("Open Server page");
