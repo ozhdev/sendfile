@@ -4,7 +4,10 @@ import com.ozh.sendfile.Model.ApiResponse;
 import com.ozh.sendfile.Model.PageResponse;
 import com.ozh.sendfile.Model.UploadResponse;
 import com.ozh.sendfile.Model.ApiResponse.AppinfoResponse;
+import com.ozh.sendfile.Model.ApiResponse.authResponse;
+import com.ozh.sendfile.Model.ApiResponse.fetchComputerFileResponse;
 import com.ozh.sendfile.Model.ApiResponse.fetchSbSpeakResponse;
+import com.ozh.sendfile.Model.ApiResponse.generateFetchKeyResponse;
 import com.ozh.sendfile.Model.ApiResponse.AppinfoResponse.infoData;
 import com.ozh.sendfile.Model.UploadResponse.FileMate;
 import com.ozh.sendfile.webServer.server.JsonResponder;
@@ -17,6 +20,7 @@ import com.ozh.sendfile.ApplicationInfo;
 import org.jetbrains.annotations.NotNull;
 import com.ozh.sendfile.webServer.server.fileWebServer;
 import com.ozh.sendfile.webServer.server.AOP.RouteHandlerProxy;
+import com.ozh.sendfile.webServer.server.URL.QueryParameter;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,9 +40,19 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import com.ozh.sendfile.Users.userApplicationConfigure;
 import java.nio.file.Paths;
+import java.security.SecureRandom;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
+
 import com.ozh.sendfile.Controller.AcceptController;
+import com.ozh.sendfile.Database.CacheSQLite;
+import com.ozh.sendfile.Database.DatabaseAccessKey;
+import com.ozh.sendfile.Database.Model.AccessKey;
+
 import java.util.stream.Stream;
 import com.ozh.sendfile.webServer.parser.MultipartParser;
 import com.ozh.sendfile.webServer.routeUtil.RouteMethod;
@@ -109,7 +123,6 @@ public class fileWebServerLauncher {
         String fullPath = pathHeader + htmlName + ".html";
         String notFound404 = "<html> <h1>NotFound 404 '" + fullPath + "' not exists </h1> </html>";
 
-
         try (InputStream in = getClass().getResourceAsStream(fullPath)) {
             if (in == null) {
                 systemLogger.error("Not fount '{}' " , fullPath);
@@ -121,6 +134,7 @@ public class fileWebServerLauncher {
             throw new RuntimeException(e);
         }
     }
+
 private int cachedFileNumber = 0;
 @leaveAMessageCool
 private void addAcceptFileToAcceptPage(@NotNull List<FileMate> acceptFileMates) throws Exception {
@@ -145,6 +159,17 @@ private void addAcceptFileToAcceptPage(@NotNull List<FileMate> acceptFileMates) 
     _acceptControllerInstance.setAcceptFileNumber(this.cachedFileNumber);
 }
 
+private static String generateUUIDv4() {
+    byte[] bytes = new byte[16];
+    new SecureRandom().nextBytes(bytes);
+    return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+}
+
+private static String toHours(long time) {
+    long hours_ = time/3600_000L;
+    return String.valueOf(hours_);
+}
+
 @leaveAMessage
     private void setRouteHandler() {
         _fileWebServer.addWebServerRoute("/", RouteHandlerProxy.wrap(
@@ -157,7 +182,7 @@ private void addAcceptFileToAcceptPage(@NotNull List<FileMate> acceptFileMates) 
             }
         ));
 
-        _fileWebServer.addWebServerRoute("/sendfile/upload_file", RouteHandlerProxy.wrap(
+        _fileWebServer.addWebServerRoute("/api/upload_file", RouteHandlerProxy.wrap(
             new HttpHandler() {
                 @Override 
                 @RouteMethod(InnerMethod.POST)
@@ -258,6 +283,134 @@ private void addAcceptFileToAcceptPage(@NotNull List<FileMate> acceptFileMates) 
             }
         ));
 
+        _fileWebServer.addWebServerRoute("/api/generate/pcfetchkey", RouteHandlerProxy.wrap(
+            new HttpHandler() {
+                @Override
+                @RouteMethod(InnerMethod.POST)
+                public void handle(HttpExchange exchange) throws IOException {
+                    String newKey = generateUUIDv4().replace("-", "");
+                    
+                    AccessKey accessKey;
+                    long currentTimeMillis = System.currentTimeMillis();
+
+                    if (userApplicationConfigure.getUserConfigure().isCustomFetchComputerFileKey) {
+                        long customExpiresTime = userApplicationConfigure.getUserConfigure()
+                        .getFetchComputerFileKeyExpiresTTLCustom();
+                        accessKey = new AccessKey(newKey,
+                             currentTimeMillis, currentTimeMillis + customExpiresTime, 
+                             false
+                        );
+                    }
+                    
+                    long defaultExpiresTime = userApplicationConfigure.getUserConfigure()
+                    .getFetchComputerFileKeyExpiresTTLDefault();
+
+                    accessKey = new AccessKey(newKey, 
+                        currentTimeMillis, currentTimeMillis + defaultExpiresTime, 
+                        false
+                    );
+
+                    try {
+                        boolean isSuccess = DatabaseAccessKey.addFetchKey(accessKey);
+                        if (isSuccess) {
+                            //TODO: Show send page
+                        
+                            JsonResponder.sendResponse(exchange,
+                             201, generateFetchKeyResponse 
+                                .successGeneraeFetchKeyResponse(newKey, 
+                                 toHours(accessKey.getExpiresAt() - accessKey.getCreatedAt()) 
+                                 + " Hourse"
+                                )
+                            );
+                            systemLogger.debug("Generate key: {}" , newKey);
+                            return;
+                        } else {
+                            JsonResponder.sendResponse(exchange,
+                                 502, authResponse
+                                 .failureAuthResponse("Generat key failure")
+                            );
+                            return;
+                        }
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                        systemLogger.error(e.getMessage());
+                        JsonResponder.sendResponse(exchange, 
+                            502, authResponse
+                            .failureAuthResponse(e.getMessage()
+                        ));
+                        return;
+                    } 
+                };
+            }
+        ));
+
+        _fileWebServer.addWebServerRoute("/api/get/computer_file" , RouteHandlerProxy.wrap(
+                new HttpHandler() {
+                    @Override
+                    @RouteMethod(InnerMethod.GET)
+                    public void handle(HttpExchange exchange) throws IOException {
+                        QueryParameter queryParameter = new QueryParameter(exchange);
+                        if (exchange.getRequestURI().getRawQuery() == null) {
+                            JsonResponder.sendResponse(exchange,
+                                 401, authResponse
+                                .failureAuthResponse("Invalid key")
+                            );
+                            return;
+                        }
+                        String fetchComputerKey = queryParameter.parserParameter()
+                            .getParamter("pcfetch_Key");
+
+                            if (fetchComputerKey == null) {
+                                JsonResponder.sendResponse(exchange,
+                                     401,  authResponse
+                                        .failureAuthResponse("Invalid key.")
+                                    );
+                                return;
+                            }
+
+                        try {
+                            AccessKey accessKey = DatabaseAccessKey.findFetchKey(fetchComputerKey);
+                            if (accessKey.getKeyText() == null) {
+                                JsonResponder.sendResponse(exchange, 
+                                    401, authResponse
+                                    .failureAuthResponse("Error key not exists.")
+                                );
+                                return;
+                            }
+
+                            if (DatabaseAccessKey.isVerifyExpiresKey(accessKey)) {
+                                JsonResponder.sendResponse(exchange, 
+                                    401, authResponse
+                                    .failureAuthResponse("The key is expired.")
+                                );
+                                return;
+                            }
+
+                            /**
+                             * 
+                             * TODO: read home directory
+                             * 
+                             */
+
+                            JsonResponder.sendResponse(exchange, 
+                                200, fetchComputerFileResponse
+                                .successFetchComputerFileResponse(
+                                    Collections.<ApiResponse.fetchComputerFileResponse.ComputerFileMeta>emptyList()
+                                ));
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                            systemLogger.error(e.getMessage());
+                            JsonResponder.sendResponse(exchange,
+                                 502, fetchComputerFileResponse
+                                .failureFetchComputerFileResponse(e.getMessage()
+                            ));
+                            return;
+                        }
+                    }
+                }
+        ));
+
         _fileWebServer.addWebServerRoute("/about", RouteHandlerProxy.wrap(
             new HttpHandler() {
                 @Override
@@ -269,7 +422,8 @@ private void addAcceptFileToAcceptPage(@NotNull List<FileMate> acceptFileMates) 
         ));
     }
 
-    public void launcherWebServer() throws Exception {
+    public void launcherWebServer() throws Exception {        
+        CacheSQLite.getCachesqliteinstance().initCacaheSQLite();
         _fileWebServer.setFileWebServerHOST(fileWebServerHOST)
                 .setFileWebServerPORT(fileWebServerPORT)
                 .setFileWebServerConfig(webServerConfig).

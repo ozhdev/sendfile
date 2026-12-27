@@ -1,7 +1,208 @@
 package com.ozh.sendfile.Model;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+import java.util.UUID;
+
 import org.jetbrains.annotations.NotNull;
 
 public class  ApiResponse {
+
+    public static String getFormatTime() {
+        LocalDateTime localDateTime = LocalDateTime.now();
+        return localDateTime.format(DateTimeFormatter.
+            ofPattern("yyyy-MM-dd HH:mm:ss")
+        );
+    }
+
+    public static class generateFetchKeyResponse {
+
+        public static class contentData {
+
+            public contentData(String fetchKey , String time) {
+                this.time = time;
+                this.fetchKey = fetchKey;
+            }
+
+            private final String fetchKey;
+            private final String time;
+
+            public String getFetchKey() {
+                return fetchKey;
+            }
+
+            public String getTime() {
+                return time;
+            }
+        }
+
+        private final boolean success;
+        private final String error;
+        private final contentData content;
+        private final String requestStimemap = getFormatTime();
+        private final String requestUUID = UUID.randomUUID().toString();
+
+        public generateFetchKeyResponse(boolean succes , String error , contentData content) {
+            this.success = succes;
+            this.error = error;
+            this.content = content;
+        }
+
+        public contentData getContent() {
+            return content;
+        }
+
+        public String getRequestStimemap() {
+            return requestStimemap;
+        }
+
+        public String getError() {
+            return error;
+        }
+
+        public String getRequestUUID() {
+            return requestUUID;
+        }
+
+        public boolean getSuccess() {
+            return success;
+        }
+
+        public static generateFetchKeyResponse
+            failureGenerateFetchKeyResponse(@NotNull String errorMsg) {
+                return new generateFetchKeyResponse(false
+                    , errorMsg, new contentData(null, null)
+                );
+        }
+
+        public static generateFetchKeyResponse
+            successGeneraeFetchKeyResponse(@NotNull String key , @NotNull String time) {
+                return new generateFetchKeyResponse(true, null, 
+                    new contentData(key, time)
+                );
+            }
+    }
+
+    public static class authResponse {
+
+        private final boolean success;
+        private final String error;
+        private final String requestStimemap = getFormatTime();
+        private final String requestUUID = UUID.randomUUID().toString();
+
+        public authResponse(boolean success , String error) {
+            this.success = success;
+            this.error = error;
+        }
+
+        public String getError() {
+            return error;
+        }
+        
+        public String getRequeststimemap() {
+            return requestStimemap;
+        }
+
+        public String getRequestuuid() {
+            return requestUUID;
+        }
+
+        public boolean getSuccess() {
+            return success;
+        }
+
+        public static authResponse failureAuthResponse(@NotNull String errorMsg) {
+            return new authResponse(false, errorMsg);
+        }
+
+        public static authResponse successAuthResponse() {
+            return new authResponse(true, null);
+        }
+
+    }
+
+    public static class fetchComputerFileResponse {
+
+        public static class ComputerFileMeta {
+            private final String fileName;
+            private final String fileCreateTime;
+            private final int fileSize;
+
+            public ComputerFileMeta(String fileName , 
+                String fileCreateTime , int fileSize) {
+                    this.fileName = fileName;
+                    this.fileCreateTime = fileCreateTime;
+                    this.fileSize = fileSize;
+            }
+
+            public String getFileName() {
+                return fileName;
+            }
+
+            public String getFileCreateTime() {
+                return fileCreateTime;
+            }
+
+            public int getFileSize() {
+                return fileSize;
+            }
+        }
+
+        private final boolean success;
+        private List<ComputerFileMeta> computerFileMetas;
+        private  final String requestStimemap = getFormatTime();
+        private  final String requestUUID = UUID.randomUUID().toString();
+        private final String error;
+
+        public String getRequeststimemap() {
+            return requestStimemap;
+        }
+
+        public String getRequestuuid() {
+            return requestUUID;
+        }
+
+        public fetchComputerFileResponse(boolean success , 
+            List<ComputerFileMeta> computerFileMetas, 
+            String errorMsg) {
+            
+            this.computerFileMetas = computerFileMetas;
+            this.success = success;
+            this.error = errorMsg;
+        }
+
+        public List<ComputerFileMeta> getComputerFileMetas() {
+            return computerFileMetas;
+        }
+
+        public String getError() {
+            return error;
+        }
+
+        public boolean getSuccess() {
+            return success;
+        }
+
+        public static fetchComputerFileResponse failureFetchComputerFileResponse
+            (@NotNull String errorMessage) {
+                return new fetchComputerFileResponse
+                (false, 
+                    Collections.<ComputerFileMeta>emptyList(),
+                 errorMessage);
+            }
+
+        public static fetchComputerFileResponse successFetchComputerFileResponse(
+            @NotNull List<ComputerFileMeta> computerFiles
+        )  {
+            return new fetchComputerFileResponse(
+                true, computerFiles, null
+            );
+        }
+    }
     
     public static class fetchSbSpeakResponse {
         

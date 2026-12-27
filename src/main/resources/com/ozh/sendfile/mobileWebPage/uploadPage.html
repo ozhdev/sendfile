@@ -206,7 +206,7 @@
                 percentNumber.textContent = "上传被取消";
             });
 
-            xhrRequest.open("POST" , "/sendfile/upload_file" , true);
+            xhrRequest.open("POST" , "/api/upload_file" , true);
             xhrRequest.send(fromData);
 
             fileInput.value = "";

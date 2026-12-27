@@ -22,6 +22,7 @@ module com.ozh.sendfile {
     requires kotlin.stdlib;
     requires com.fasterxml.jackson.datatype.jsr310;
     requires java.xml;
+    requires java.sql;
     opens com.ozh.sendfile.QRCode to javafx.fxml;
     exports com.ozh.sendfile.Controller;
     opens com.ozh.sendfile.Controller to javafx.fxml;

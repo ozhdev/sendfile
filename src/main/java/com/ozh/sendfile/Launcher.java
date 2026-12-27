@@ -1,7 +1,6 @@
 package com.ozh.sendfile;
 
 import com.ozh.sendfile.Application.HelloApplication;
-
 import javafx.application.Application;
 
 public class Launcher {
