@@ -1,5 +1,6 @@
 package com.ozh.sendfile.Controller;
 
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.embed.swing.SwingFXUtils;
@@ -16,6 +17,7 @@ import javafx.scene.image.WritableImage;
 import javafx.stage.Stage;
 import java.net.SocketException;
 import javafx.stage.StageStyle;
+import javafx.util.Duration;
 import javafx.embed.swing.SwingFXUtils;
 import java.io.IOException;
 import java.awt.image.BufferedImage;
@@ -141,18 +143,13 @@ public class ServerController {
             } , "WebServer-Thread");
             serverThread.setDaemon(true);
             serverThread.start();
+        } else {
+            currentStatus.setText("请勿重复点击");
+            PauseTransition pauseTransition = new PauseTransition(Duration.seconds(2));
+            pauseTransition.setOnFinished(e -> currentStatus.setText("运行中"));
+            pauseTransition.play();
+            return;
         }
-
-        currentStatus.setText("请勿重复点击");
-
-        Task<Void> errorMessageTask = new Task<Void>() {
-            @Override
-            protected Void call() throws Exception {
-                currentStatus.setText("已经启动!");
-                Thread.sleep(2000);
-                return null;
-            }
-        };
 
         currentStatus.setText("运行中");
 

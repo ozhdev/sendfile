@@ -43,7 +43,7 @@ public class  ApiResponse {
         private final boolean success;
         private final String error;
         private final contentData content;
-        private final String requestStimemap = getFormatTime();
+        private final String requestTimemap = getFormatTime();
         private final String requestUUID = UUID.randomUUID().toString();
 
         public generateFetchKeyResponse(boolean succes , String error , contentData content) {
@@ -56,8 +56,8 @@ public class  ApiResponse {
             return content;
         }
 
-        public String getRequestStimemap() {
-            return requestStimemap;
+        public String getRequestTimemap() {
+            return requestTimemap;
         }
 
         public String getError() {
@@ -91,7 +91,7 @@ public class  ApiResponse {
 
         private final boolean success;
         private final String error;
-        private final String requestStimemap = getFormatTime();
+        private final String requestTimemap = getFormatTime();
         private final String requestUUID = UUID.randomUUID().toString();
 
         public authResponse(boolean success , String error) {
@@ -103,8 +103,8 @@ public class  ApiResponse {
             return error;
         }
         
-        public String getRequeststimemap() {
-            return requestStimemap;
+        public String getRequestTimemap() {
+            return requestTimemap;
         }
 
         public String getRequestuuid() {
@@ -154,12 +154,12 @@ public class  ApiResponse {
 
         private final boolean success;
         private List<ComputerFileMeta> computerFileMetas;
-        private  final String requestStimemap = getFormatTime();
+        private  final String requestTimemap = getFormatTime();
         private  final String requestUUID = UUID.randomUUID().toString();
         private final String error;
 
-        public String getRequeststimemap() {
-            return requestStimemap;
+        public String getRequesTimemap() {
+            return requestTimemap;
         }
 
         public String getRequestuuid() {

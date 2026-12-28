@@ -294,34 +294,36 @@ private static String toHours(long time) {
                     long currentTimeMillis = System.currentTimeMillis();
 
                     if (userApplicationConfigure.getUserConfigure().isCustomFetchComputerFileKey) {
+
                         long customExpiresTime = userApplicationConfigure.getUserConfigure()
                         .getFetchComputerFileKeyExpiresTTLCustom();
+
                         accessKey = new AccessKey(newKey,
-                             currentTimeMillis, currentTimeMillis + customExpiresTime, 
+                             currentTimeMillis, customExpiresTime, 
                              false
+                        );
+                    } else {
+                        long defaultExpiresTime = userApplicationConfigure.getUserConfigure()
+                            .getFetchComputerFileKeyExpiresTTLDefault();
+
+                        accessKey = new AccessKey(newKey, 
+                            currentTimeMillis,  defaultExpiresTime, 
+                            false
                         );
                     }
                     
-                    long defaultExpiresTime = userApplicationConfigure.getUserConfigure()
-                    .getFetchComputerFileKeyExpiresTTLDefault();
-
-                    accessKey = new AccessKey(newKey, 
-                        currentTimeMillis, currentTimeMillis + defaultExpiresTime, 
-                        false
-                    );
-
                     try {
                         boolean isSuccess = DatabaseAccessKey.addFetchKey(accessKey);
+
                         if (isSuccess) {
                             //TODO: Show send page
                         
                             JsonResponder.sendResponse(exchange,
                              201, generateFetchKeyResponse 
                                 .successGeneraeFetchKeyResponse(newKey, 
-                                 toHours(accessKey.getExpiresAt() - accessKey.getCreatedAt()) 
-                                 + " Hourse"
-                                )
-                            );
+                                  toHours(accessKey.getExpiresAt()) + " Hours")
+                                );
+                            systemLogger.debug("Expired: {}" , accessKey.getExpiresAt());
                             systemLogger.debug("Generate key: {}" , newKey);
                             return;
                         } else {

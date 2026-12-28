@@ -10,20 +10,41 @@
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.ozh.sendfile.Controller.SettingController"
             prefHeight="400.0" prefWidth="600.0"
-    style="-fx-padding: 60px"
+        style="-fx-padding: 60px"
 >
     <VBox
             prefHeight="600.0"
             prefWidth="300.0"
+            spacing="10.0"
             style="-fx-padding: 15px; -fx-background-color: #000000; -fx-background-radius: 10px;"
     >
         <HBox style="-fx-background-color: #1a0b2e; -fx-background-radius: 10px/5px; -fx-padding: 15px"
-              prefWidth="100.0" prefHeight="40.0"  alignment="CENTER_LEFT">
+              prefWidth="100.0" prefHeight="20.0"  alignment="CENTER_LEFT">
             <Label style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #FFFFFF" text="下载目录"/>
             <Region HBox.hgrow="ALWAYS" />
             <TextField prefWidth="230.0" prefHeight="150.0" style="-fx-font-size: 14px; -fx-text-fill: #FFFFFF;
              -fx-font-weight: bold; -fx-padding: 15px;
              -fx-background-color: #000000; -fx-background-radius: 10px/5px;" fx:id="settingDownloadPathTextField" promptText="目录文件夹"/>
+        </HBox>
+
+        <HBox style="-fx-background-color: #1a0b2e; -fx-background-radius: 10px/5px; -fx-padding: 15px"
+              prefWidth="100.0" prefHeight="20.0"  alignment="CENTER_LEFT">
+            <Label style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #FFFFFF" text="缓存目录"/>
+            <Region HBox.hgrow="ALWAYS" />
+            <TextField prefWidth="230.0" prefHeight="150.0" style="-fx-font-size: 14px; -fx-text-fill: #FFFFFF;
+             -fx-font-weight: bold; -fx-padding: 15px;
+             -fx-background-color: #000000; -fx-background-radius: 10px/5px;"
+                       fx:id="settingCacheSQLitePathTextField" promptText="目录文件夹"/>
+        </HBox>
+
+        <HBox style="-fx-background-color: #1a0b2e; -fx-background-radius: 10px/5px; -fx-padding: 15px"
+              prefWidth="100.0" prefHeight="20.0"  alignment="CENTER_LEFT">
+            <Label style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #FFFFFF" text="自定义密钥时间"/>
+            <Region HBox.hgrow="ALWAYS" />
+            <TextField prefWidth="230.0" prefHeight="150.0" style="-fx-font-size: 14px; -fx-text-fill: #FFFFFF;
+             -fx-font-weight: bold; -fx-padding: 15px;
+             -fx-background-color: #000000; -fx-background-radius: 10px/5px;"
+                       fx:id="settingCustomExpiredTTL" promptText="Housr"/>
         </HBox>
 
         <Region VBox.vgrow="ALWAYS"/>
@@ -36,6 +57,7 @@
         -fx-background-color: #1a0b2e; -fx-background-radius: 10px; -fx-padding: 5px"
                         fx:id="applySettingButton" text="保存并应用更改"/>
             </HBox>
+
     </VBox>
 
 </VBox>
